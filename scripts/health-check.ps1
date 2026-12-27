@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # THZ-LANG Health Check -- Diagnostico de ambiente (Windows)
 # Verifica: Java 25, GraalVM, LLVM/Clang, MinGW/GCC, Node, Gradle
 # Uso: .\scripts\health-check.ps1 [-Fix]
@@ -37,8 +37,7 @@ $ok = $true
 # Java 25 / GraalVM
 $javaCandidates = @(
     "$env:USERPROFILE\scoop\apps\graalvm25-jdk\current\bin\java.exe",
-    "C:\Users\lucas\scoop\apps\graalvm25-jdk\current\bin\java.exe",
-    "C:\Program Files\Java\jdk-25\bin\java.exe"
+    "$env:ProgramFiles\Java\jdk-25\bin\java.exe"
 )
 $javaOk = Test-Cmd "java" "Java (JDK 25)" $javaCandidates
 if ($javaOk) {
@@ -56,8 +55,7 @@ if ($javaOk) {
 
 # GraalVM Native Image
 $graalCandidates = @(
-    "$env:USERPROFILE\scoop\apps\graalvm25-jdk\current",
-    "C:\Users\lucas\scoop\apps\graalvm25-jdk\current"
+    "$env:USERPROFILE\scoop\apps\graalvm25-jdk\current"
 )
 $graal = $env:GRAALVM_HOME
 if (-not $graal -or -not (Test-Path "$graal\bin\native-image.cmd")) {
@@ -72,10 +70,10 @@ if ($graal) {
 }
 
 # LLVM/Clang
-if (-not (Test-Cmd "clang" "LLVM Clang" @("C:\Users\lucas\scoop\apps\llvm\current\bin\clang.exe", "$env:USERPROFILE\scoop\apps\llvm\current\bin\clang.exe"))) { Write-Host "      Scoop: scoop install llvm" -ForegroundColor DarkYellow }
+if (-not (Test-Cmd "clang" "LLVM Clang" @("$env:USERPROFILE\scoop\apps\llvm\current\bin\clang.exe"))) { Write-Host "      Scoop: scoop install llvm" -ForegroundColor DarkYellow }
 
 # GCC/MinGW
-if (-not (Test-Cmd "gcc" "MinGW GCC" @("C:\Users\lucas\scoop\apps\mingw\current\bin\gcc.exe", "$env:USERPROFILE\scoop\apps\mingw\current\bin\gcc.exe"))) { Write-Host "      Scoop: scoop install mingw" -ForegroundColor DarkYellow }
+if (-not (Test-Cmd "gcc" "MinGW GCC" @("$env:USERPROFILE\scoop\apps\mingw\current\bin\gcc.exe"))) { Write-Host "      Scoop: scoop install mingw" -ForegroundColor DarkYellow }
 
 # Node
 if (-not (Test-Cmd "node" "Node.js" @())) { $ok = $false } else { & node -v | ForEach-Object { Write-Host "      $_" -ForegroundColor DarkGray } }
