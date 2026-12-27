@@ -1,0 +1,14 @@
+[package]
+name = "thz_cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI nativa THZ-LANG em Rust (host primário conforme ADR-RUST-PRIMARY-HOST)"
+
+[[bin]]
+name = "thz-rs"
+path = "src/main.rs"
+
+[dependencies]
+thz_core = { path = "../thz_core" }
+thz_ui = { path = "../thz_ui" }

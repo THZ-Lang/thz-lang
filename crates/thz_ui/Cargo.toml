@@ -1,0 +1,9 @@
+[package]
+name = "thz_ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Modelo declarativo TELA / .thzui em Rust puro (pronto para backend egui + wgpu no ThrustIDE)"
+
+[dependencies]
+thz_core = { path = "../thz_core" }

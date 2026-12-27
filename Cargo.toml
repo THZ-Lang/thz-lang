@@ -2,4 +2,12 @@
 resolver = "2"
 members = [
     "crates/thz-runtime-rs",
+    "crates/thz_core",
+    "crates/thz_ui",
+    "crates/thz_cli",
 ]
+
+[workspace.package]
+version = "0.5.0"
+edition = "2021"
+license = "MIT"
