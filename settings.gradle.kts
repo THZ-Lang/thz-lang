@@ -4,11 +4,10 @@ plugins {
 
 rootProject.name = "thz-lang"
 
-includeBuild("../thz-core-jvm")
-includeBuild("../thz-cli-jvm")
-includeBuild("../thz-gui-jvm")
-includeBuild("../thz-api-jvm")
-includeBuild("../thz-lsp-jvm")
-includeBuild("../thz-bench-jvm")
-includeBuild("../thz-agent-jvm")
-includeBuild("../thz-lang-cobol")
+includeBuild("jvm/thz-core-jvm")
+includeBuild("jvm/thz-cli-jvm")
+includeBuild("jvm/thz-api-jvm")
+includeBuild("jvm/thz-lsp-jvm")
+includeBuild("jvm/thz-bench-jvm")
+includeBuild("jvm/thz-agent-jvm")
+includeBuild("jvm/thz-lang-cobol")
