@@ -15,6 +15,7 @@ fn print_help() {
     println!("  thz-rs fmt   <arquivo.thz>      Formata código fonte THZ");
     println!("  thz-rs doc   <arquivo.thz>      Gera documentação Markdown");
     println!("  thz-rs ir    <arquivo.thz>      Emite representação intermediária");
+    println!("  thz-rs dsl   <arquivo.thz>      Emite versão canônica em DSL/<nome>.thz");
 }
 
 fn read_source(args: &[String], cmd: &str) -> Result<(String, String), ExitCode> {
@@ -48,6 +49,9 @@ fn main() -> ExitCode {
             };
             let diags = thz_core::check(&src);
             if diags.is_empty() {
+                if let Ok(Some(dsl_path)) = thz_core::emit_canonical_dsl(std::path::Path::new(&path), &src) {
+                    println!("[DSL] Versão canônica emitida em {}", dsl_path.display());
+                }
                 println!("[OK] {path} (0 erros)");
                 ExitCode::SUCCESS
             } else {
@@ -58,9 +62,10 @@ fn main() -> ExitCode {
             }
         }
         Some("run") => {
-            let Ok((_, src)) = read_source(&args, "run") else {
+            let Ok((path, src)) = read_source(&args, "run") else {
                 return ExitCode::FAILURE;
             };
+            let _ = thz_core::emit_canonical_dsl(std::path::Path::new(&path), &src);
             match thz_core::run_native(&src) {
                 Ok(lines) => {
                     for line in lines {
@@ -103,6 +108,25 @@ fn main() -> ExitCode {
             };
             print!("{}", thz_core::emit_ir(&src));
             ExitCode::SUCCESS
+        }
+        Some("dsl") => {
+            let Ok((path, src)) = read_source(&args, "dsl") else {
+                return ExitCode::FAILURE;
+            };
+            match thz_core::emit_canonical_dsl(std::path::Path::new(&path), &src) {
+                Ok(Some(dsl_path)) => {
+                    println!("[DSL] Versão canônica emitida em {}", dsl_path.display());
+                    ExitCode::SUCCESS
+                }
+                Ok(None) => {
+                    println!("[DSL] {path} já está em sintaxe canônica.");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("Erro ao emitir DSL canônica para '{path}': {e}");
+                    ExitCode::FAILURE
+                }
+            }
         }
         Some(cmd) => {
             eprintln!("Comando desconhecido: {cmd}");
