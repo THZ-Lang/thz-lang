@@ -31,28 +31,28 @@ val sincronizarVersaoTask = tasks.register("sincronizarVersao") {
         }
 
         // 2. Cargo.toml
-        val cargo = listOf(projectDir.resolve("src/runtime_rs/Cargo.toml"), projectDir.resolve("../thz-runtime-rs/Cargo.toml")).firstOrNull { it.exists() }
+        val cargo = listOf(projectDir.resolve("crates/thz-runtime-rs/Cargo.toml"), projectDir.resolve("src/runtime_rs/Cargo.toml")).firstOrNull { it.exists() }
         if (cargo != null && cargo.exists()) {
             val t = cargo.readText().replace(Regex("(?m)^version\\s*=\\s*\"[^\"]+\""), "version = \"$versao\"")
             cargo.writeText(t)
         }
 
         // 3. wasm.rs
-        val wasm = listOf(projectDir.resolve("src/runtime_rs/src/wasm.rs"), projectDir.resolve("../thz-runtime-rs/src/wasm.rs")).firstOrNull { it.exists() }
+        val wasm = listOf(projectDir.resolve("crates/thz-runtime-rs/src/wasm.rs"), projectDir.resolve("src/runtime_rs/src/wasm.rs")).firstOrNull { it.exists() }
         if (wasm != null && wasm.exists()) {
             val t = wasm.readText().replace(Regex("CString::new\\(\"[^\"]+-WASM\"\\)"), "CString::new(\"$versao-WASM\")")
             wasm.writeText(t)
         }
 
         // 4. package.json
-        val pkg = listOf(projectDir.resolve("Extensions/thz-lsp-vscode/package.json"), projectDir.resolve("../thz-vscode/package.json")).firstOrNull { it.exists() }
+        val pkg = listOf(projectDir.resolve("extensions/thz-vscode/package.json"), projectDir.resolve("Extensions/thz-lsp-vscode/package.json")).firstOrNull { it.exists() }
         if (pkg != null && pkg.exists()) {
             val t = pkg.readText().replace(Regex("\"version\":\\s*\"[^\"]+\""), "\"version\": \"$versao\"")
             pkg.writeText(t)
         }
 
         // 5. extension.ts
-        val extTs = listOf(projectDir.resolve("Extensions/thz-lsp-vscode/src/extension.ts"), projectDir.resolve("../thz-vscode/src/extension.ts")).firstOrNull { it.exists() }
+        val extTs = listOf(projectDir.resolve("extensions/thz-vscode/src/extension.ts"), projectDir.resolve("Extensions/thz-lsp-vscode/src/extension.ts")).firstOrNull { it.exists() }
         if (extTs != null && extTs.exists()) {
             val t = extTs.readText().replace(Regex("'THZ-LANG \\d+\\.\\d+\\.\\d+'"), "'THZ-LANG $versao'")
             extTs.writeText(t)
@@ -65,8 +65,8 @@ val sincronizarVersaoTask = tasks.register("sincronizarVersao") {
             readme.writeText(t)
         }
 
-        // 7. version.txt em módulos irmãos
-        projectDir.parentFile?.listFiles()?.filter { it.isDirectory && it.name.startsWith("thz-") }?.forEach { sub ->
+        // 7. version.txt em módulos JVM internos
+        projectDir.resolve("jvm").listFiles()?.filter { it.isDirectory && it.name.startsWith("thz-") }?.forEach { sub ->
             val vf = sub.resolve("version.txt")
             if (vf.exists()) {
                 vf.writeText("$versao\n")
@@ -96,13 +96,6 @@ tasks.register("cli") {
     dependsOn(gradle.includedBuild("thz-cli-jvm").task(":cli"))
 }
 
-// Tarefa GUI
-tasks.register("gui") {
-    group = "application"
-    description = "Executa a Desktop IDE do THZ-LANG"
-    dependsOn(gradle.includedBuild("thz-gui-jvm").task(":gui"))
-}
-
 // Tarefa Benchmarks
 tasks.register("jmh") {
     group = "benchmarks"
@@ -118,16 +111,14 @@ tasks.register<JavaExec>("livro") {
     classpath = gradle.includedBuild("thz-cli-jvm").projectDir.resolve("build/classes/java/main").let {
         files(
             it,
-            gradle.includedBuild("thz-core-jvm").projectDir.resolve("build/classes/java/main"),
-            gradle.includedBuild("thz-gui-jvm").projectDir.resolve("build/classes/java/main")
+            gradle.includedBuild("thz-core-jvm").projectDir.resolve("build/classes/java/main")
         )
     }
     args = listOf("livro", "--saida", "dist/MANUAL_THZ_LANG.pdf")
     workingDir = rootDir
     dependsOn(
         gradle.includedBuild("thz-cli-jvm").task(":classes"),
-        gradle.includedBuild("thz-core-jvm").task(":classes"),
-        gradle.includedBuild("thz-gui-jvm").task(":classes")
+        gradle.includedBuild("thz-core-jvm").task(":classes")
     )
 }
 

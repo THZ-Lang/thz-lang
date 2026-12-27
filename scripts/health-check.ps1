@@ -37,8 +37,7 @@ $ok = $true
 # Java 25 / GraalVM
 $javaCandidates = @(
     "$env:USERPROFILE\scoop\apps\graalvm25-jdk\current\bin\java.exe",
-    "C:\Users\lucas\scoop\apps\graalvm25-jdk\current\bin\java.exe",
-    "C:\Program Files\Java\jdk-25\bin\java.exe"
+    "$env:ProgramFiles\Java\jdk-25\bin\java.exe"
 )
 $javaOk = Test-Cmd "java" "Java (JDK 25)" $javaCandidates
 if ($javaOk) {
@@ -56,8 +55,7 @@ if ($javaOk) {
 
 # GraalVM Native Image
 $graalCandidates = @(
-    "$env:USERPROFILE\scoop\apps\graalvm25-jdk\current",
-    "C:\Users\lucas\scoop\apps\graalvm25-jdk\current"
+    "$env:USERPROFILE\scoop\apps\graalvm25-jdk\current"
 )
 $graal = $env:GRAALVM_HOME
 if (-not $graal -or -not (Test-Path "$graal\bin\native-image.cmd")) {
@@ -72,10 +70,10 @@ if ($graal) {
 }
 
 # LLVM/Clang
-if (-not (Test-Cmd "clang" "LLVM Clang" @("C:\Users\lucas\scoop\apps\llvm\current\bin\clang.exe", "$env:USERPROFILE\scoop\apps\llvm\current\bin\clang.exe"))) { Write-Host "      Scoop: scoop install llvm" -ForegroundColor DarkYellow }
+if (-not (Test-Cmd "clang" "LLVM Clang" @("$env:USERPROFILE\scoop\apps\llvm\current\bin\clang.exe"))) { Write-Host "      Scoop: scoop install llvm" -ForegroundColor DarkYellow }
 
 # GCC/MinGW
-if (-not (Test-Cmd "gcc" "MinGW GCC" @("C:\Users\lucas\scoop\apps\mingw\current\bin\gcc.exe", "$env:USERPROFILE\scoop\apps\mingw\current\bin\gcc.exe"))) { Write-Host "      Scoop: scoop install mingw" -ForegroundColor DarkYellow }
+if (-not (Test-Cmd "gcc" "MinGW GCC" @("$env:USERPROFILE\scoop\apps\mingw\current\bin\gcc.exe"))) { Write-Host "      Scoop: scoop install mingw" -ForegroundColor DarkYellow }
 
 # Node
 if (-not (Test-Cmd "node" "Node.js" @())) { $ok = $false } else { & node -v | ForEach-Object { Write-Host "      $_" -ForegroundColor DarkGray } }
@@ -94,19 +92,19 @@ if ($podmanCmd) {
     Write-Host "[INFO] Docker / Podman nao encontrados (opcional, para conteineres/devcontainer)" -ForegroundColor DarkGray
 }
 
-# Estrutura de Módulos (Projetos de 1º Nível)
+# Estrutura de Módulos (Monorepo)
 $modulosEsperados = @(
-    @{ Nome = "thz-core-jvm";   Sibling = "..\thz-core-jvm";   Local = "JVM\thz-core-jvm" },
-    @{ Nome = "thz-cli-jvm";    Sibling = "..\thz-cli-jvm";    Local = "JVM\thz-cli-jvm" },
-    @{ Nome = "thz-gui-jvm";    Sibling = "..\thz-gui-jvm";    Local = "JVM\thz-gui-jvm" },
-    @{ Nome = "thz-api-jvm";    Sibling = "..\thz-api-jvm";    Local = "JVM\thz-api-jvm" },
-    @{ Nome = "thz-agent-jvm";  Sibling = "..\thz-agent-jvm";  Local = "JVM\thz-agent-jvm" },
-    @{ Nome = "thz-lsp-jvm";    Sibling = "..\thz-lsp-jvm";    Local = "JVM\thz-lsp-jvm" },
-    @{ Nome = "thz-bench-jvm";  Sibling = "..\thz-bench-jvm";  Local = "JVM\thz-bench-jvm" },
-    @{ Nome = "thz-compiler";   Sibling = "..\thz-compiler";   Local = "compilador" },
-    @{ Nome = "thz-runtime-rs"; Sibling = "..\thz-runtime-rs"; Local = "src\runtime_rs" },
-    @{ Nome = "thz-vscode";     Sibling = "..\thz-vscode";     Local = "Extensions\thz-lsp-vscode" },
-    @{ Nome = "exemplos";       Sibling = "exemplos";          Local = "exemplos" }
+    @{ Nome = "thz-core-jvm";   Sibling = "jvm\thz-core-jvm";         Local = "JVM\thz-core-jvm" },
+    @{ Nome = "thz-cli-jvm";    Sibling = "jvm\thz-cli-jvm";          Local = "JVM\thz-cli-jvm" },
+    @{ Nome = "thz-api-jvm";    Sibling = "jvm\thz-api-jvm";          Local = "JVM\thz-api-jvm" },
+    @{ Nome = "thz-agent-jvm";  Sibling = "jvm\thz-agent-jvm";        Local = "JVM\thz-agent-jvm" },
+    @{ Nome = "thz-lsp-jvm";    Sibling = "jvm\thz-lsp-jvm";          Local = "JVM\thz-lsp-jvm" },
+    @{ Nome = "thz-bench-jvm";  Sibling = "jvm\thz-bench-jvm";        Local = "JVM\thz-bench-jvm" },
+    @{ Nome = "thz-lang-cobol"; Sibling = "jvm\thz-lang-cobol";       Local = "JVM\thz-lang-cobol" },
+    @{ Nome = "thz-compiler";   Sibling = "compiler";                 Local = "compilador" },
+    @{ Nome = "thz-runtime-rs"; Sibling = "crates\thz-runtime-rs";    Local = "src\runtime_rs" },
+    @{ Nome = "thz-vscode";     Sibling = "extensions\thz-vscode";    Local = "Extensions\thz-lsp-vscode" },
+    @{ Nome = "exemplos";       Sibling = "exemplos";                 Local = "exemplos" }
 )
 foreach ($m in $modulosEsperados) {
     if ((Test-Path "$Raiz\$($m.Sibling)") -or (Test-Path "$Raiz\$($m.Local)")) {

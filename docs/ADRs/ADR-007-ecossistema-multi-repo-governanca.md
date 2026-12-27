@@ -1,6 +1,6 @@
 # ADR-007: Topologia Multi-Repositório e Governança do Ecossistema THZ-LANG
 
-**Status:** Aprovado  
+**Status:** Substituído por [ADR-012](ADR-012-consolidacao-monorepo.md) (2026-12-27)  
 **Data:** 09/10/2026  
 **Decisores:** Time THZ-LANG  
 **Contexto Técnico:** Transição do monorepo original para repositórios federados sob a organização GitHub `THZ-Lang`.

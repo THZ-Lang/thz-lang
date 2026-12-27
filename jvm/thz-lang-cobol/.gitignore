@@ -1,0 +1,13 @@
+# .gitignore para thz-lang-cobol
+.gradle/
+build/
+bin/
+target/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.log
+.DS_Store
+.idea/
+*.iml
+.vscode/
