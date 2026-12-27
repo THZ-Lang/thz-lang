@@ -43,7 +43,7 @@ Tradicionalmente, empresas precisam escolher entre linguagens de alto nível leg
 3. **Engenharia Orientada a Dados (DoD):** Alocação linear em Arenas contíguas descartáveis em $O(1)$, layout colunar *Structure of Arrays* (SoA) e laços vetorizados via instruções SIMD de hardware (AVX2/AVX-512).
 4. **Paradigma Dual Moderno ("Kotlin/Rust Corporativo"):** Fluência completa tanto na clássica sintaxe corporativa estruturada em língua portuguesa quanto na moderna sintaxe concisa com chaves `{ ... }`, `fn`, `struct`, `var`, `val`, `=` e `:=`.
 5. **Autonomia AOT e Soberania Tecnológica:** Compilação direta para código de máquina nativo (.exe / .elf) via LLVM Clang linkando com o runtime de alta performance em Rust (`src/runtime_rs`), sem qualquer dependência de JVM em produção.
-6. **Tooling Industrial & Fronteira Rust + Java 25:** Conforme a [ADR-RUST-PRIMARY-HOST](docs/adr/ADR-RUST-PRIMARY-HOST.md), **Rust** (no **ThrustIDE**, `egui` + `wgpu` e `thz-runtime-rs`) lidera o produto final leve, UI GPU e runtime crítico, enquanto **Java 25** permanece ativo para ecossistema enterprise (APIs, docs, bancos, mensageria), Virtual Threads de I/O e oráculo Stage 0 do compilador. A antiga IDE Swing + FlatLaf (`thz-gui-jvm`) é legado/congelada.
+6. **Tooling Industrial & Fronteira Rust + Java 25:** Conforme a [ADR-RUST-PRIMARY-HOST](docs/adr/ADR-RUST-PRIMARY-HOST.md), **Rust** (no [**ThrustIDE**](https://github.com/lucasmrthomaz/ThrustIDE), `egui` + `wgpu` e `thz-runtime-rs`) lidera o produto final leve, UI GPU e runtime crítico, enquanto **Java 25** permanece ativo para ecossistema enterprise (APIs, docs, bancos, mensageria), Virtual Threads de I/O e oráculo Stage 0 do compilador. A antiga IDE Swing + FlatLaf (`thz-gui-jvm`) é legado/congelada.
 
 ---
 

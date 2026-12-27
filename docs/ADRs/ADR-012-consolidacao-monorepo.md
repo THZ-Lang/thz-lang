@@ -7,7 +7,7 @@
 
 ## Contexto
 
-O modelo multi-repositório (12 repositórios separados) exigia múltiplos clones para setup local, coordenar 3–4 PRs simultâneos durante a migração Java → Rust e gerou drift de versões e ADRs (ex.: `docs/adr/` vs `docs/ADRs/`). Com a transição para Rust como linguagem host primária (ThrustIDE), é mais eficiente unificar o núcleo ativo sob um único repositório com Cargo Workspace e Gradle Composite Build interno.
+O modelo multi-repositório (12 repositórios separados) exigia múltiplos clones para setup local, coordenar 3–4 PRs simultâneos durante a migração Java → Rust e gerou drift de versões e ADRs (ex.: `docs/adr/` vs `docs/ADRs/`). Com a transição para Rust como linguagem host primária ([ThrustIDE](https://github.com/lucasmrthomaz/ThrustIDE)), é mais eficiente unificar o núcleo ativo sob um único repositório com Cargo Workspace e Gradle Composite Build interno.
 
 ## Decisão
 
