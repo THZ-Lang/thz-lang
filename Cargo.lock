@@ -483,6 +483,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "thz_cli"
+version = "0.5.0"
+dependencies = [
+ "thz_core",
+ "thz_ui",
+]
+
+[[package]]
+name = "thz_core"
+version = "0.5.0"
+
+[[package]]
 name = "thz_runtime_rs"
 version = "0.5.0"
 dependencies = [
@@ -495,6 +507,13 @@ dependencies = [
  "serde_json",
  "serialport",
  "zeroize",
+]
+
+[[package]]
+name = "thz_ui"
+version = "0.5.0"
+dependencies = [
+ "thz_core",
 ]
 
 [[package]]
