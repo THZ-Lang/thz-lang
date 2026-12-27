@@ -4,8 +4,12 @@
 //! Formatter (`fmt_source`), Auditor (`audit`), DocGen (`docgen`), IR emitter (`emit_ir`),
 //! and Native Interpreter (`run_native`).
 
+pub mod canonical;
 pub mod transpile;
 pub mod vm;
+pub use canonical::{
+    emit_canonical_dsl, emit_canonical_dsl_to_dir, is_modern_thz, modern_to_canonical,
+};
 pub use transpile::{
     ensure_thz_handler_stub, generate_thz_form_stub, transpile_form_thz, transpile_forms_in,
 };

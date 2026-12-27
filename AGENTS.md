@@ -8,7 +8,8 @@ Este documento define o contexto técnico, restrições arquiteturais e diretriz
 
 * **Nome do Projeto:** THZ-LANG (`.thz`, `.thzui`)
 * **Paradigma:** Linguagem Corporativa de Sistemas, Governança de Negócio (DDD), Arquitetura Viva e Processamento de Dados de Alta Performance.
-* **Sintaxe:** Estruturada em língua portuguesa com tipagem estática e *Design by Contract*.
+* **Sintaxe:** Dual-syntax em português com tipagem estática e *Design by Contract*. **Sintaxe Moderna como padrão** (`programa`, `metadados`, `struct`, `regra`, `exige`, `garante`, `invariante`, `fn`, `val`/`var`, `if`/`else`, `return`, `print`, `{}` — veja [ADR-MODERN-SYNTAX-DEFAULT](docs/adr/ADR-MODERN-SYNTAX-DEFAULT.md)), mantendo a **Sintaxe Canônica** como dialeto formal de compatibilidade e auditoria.
+* **Regra de Emissão Canônica (`DSL/`):** Sempre que compilar ou transpilar um arquivo `.thz` escrito em Sintaxe Moderna, o ferramental (`thz_core::canonical` / `thz-rs`) gera automaticamente sua versão canônica formal em `<dir>/DSL/<nome-do-codigo-fonte>.thz` (zero atrito para auditoria e consulta formal).
 
 ### Papéis do Ecossistema (Fronteira Rust + Java 25 — [ADR-RUST-PRIMARY-HOST](docs/adr/ADR-RUST-PRIMARY-HOST.md)):
 > **Rust** entrega o produto final leve, UI GPU e runtime crítico; **Java 25** permanece ativo onde brilha: ecossistema enterprise (APIs, docs, bancos, mensageria), Virtual Threads de I/O e referência/oráculo do compilador (Stage 0).
@@ -59,7 +60,7 @@ Este documento define o contexto técnico, restrições arquiteturais e diretriz
 ## 4. Regras de Conduta e Diretrizes de Engenharia
 
 * **Branch para Self-Hosting e Autonomia LLVM:** Quando for trabalhar em tarefas relacionadas ao compilador self-hosted (`compilador/`), codegen LLVM, runtime C (`thz_runtime.c`) ou autonomia total (Zero JVM), **SEMPRE alterne para a branch `feat/self-hosting-llvm-autonomy`**.
-* **Manutenção da Sintaxe Canônica:** Não altere a nomenclatura das palavras-chave em português (`PROGRAMA`, `METADADOS_ARQUITETURA`, `ESTRUTURA`, `REGRA_NEGOCIO`, `EXIGE`, `GARANTE`, `VETORIZAR_PARA`, `USAR_BLOCO_MEMORIA`).
+* **Sintaxe Moderna Padrão & Compatibilidade Canônica:** Novos códigos `.thz`, templates e stubs usam a Sintaxe Moderna (`programa`, `metadados`, `struct`, `regra`, `exige`, `garante`, `fn`, `val`/`var`, `{}`) conforme [ADR-MODERN-SYNTAX-DEFAULT](docs/adr/ADR-MODERN-SYNTAX-DEFAULT.md). A sintaxe canônica (`PROGRAMA`, `METADADOS_ARQUITETURA`, `ESTRUTURA`, `REGRA_NEGOCIO`, `EXIGE`, `GARANTE`, `VETORIZAR_PARA`, `USAR_BLOCO_MEMORIA`) permanece 100% preservada e é emitida automaticamente em `DSL/<nome>.thz` ao compilar código moderno.
 * **Tratamento de Erros:** Todo erro sintático ou semântico deve reportar linha e coluna exatas no formato `[Erro Sintático][Linha L:C]`.
 * **Idioma:** Toda documentação, mensagens e testes DEVEM estar em português do Brasil (PT-BR).
 * **Semântica Dual-OS:** Mantenha compatibilidade estrita de caminhos de arquivos e comandos tanto no Windows quanto no Linux.

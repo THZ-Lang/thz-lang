@@ -36,8 +36,12 @@ pub fn transpile_form_thz(form_name: &str, src: &str) -> String {
             i += 1;
             continue;
         }
-        // CAMPO nome: TIPO <- valor_inicial
-        if let Some(rest) = trimmed.strip_prefix("CAMPO ") {
+        // CAMPO nome: TIPO <- valor_inicial (or modern `campo nome: Tipo = valor`)
+        if let Some(rest) = trimmed
+            .strip_prefix("CAMPO ")
+            .or_else(|| trimmed.strip_prefix("campo "))
+        {
+            let rest = rest.trim_end_matches(';');
             let sep = if rest.contains("<-") { "<-" } else { "=" };
             if let Some((lhs, rhs)) = rest.split_once(sep) {
                 if let Some((fname, fty)) = lhs.split_once(':') {
@@ -208,29 +212,61 @@ fn transpile_thz_line(raw: &str) -> String {
         return format!("// {}", t.trim_start_matches('#').trim_start_matches("//").trim());
     }
 
-    if t == "FIM_SE" || t == "FIM_PARA" {
+    if t == "FIM_SE" || t == "FIM_PARA" || t == "}" {
         return "}".into();
     }
-    if t == "SENAO" {
+    if t == "SENAO" || t == "} else {" || (t.starts_with('}') && t.contains("else")) {
         return "} else {".into();
     }
-    if t == "RETORNE" {
+    if t == "RETORNE" || t == "return" || t == "return;" {
         return "return;".into();
     }
     if let Some(rest) = t.strip_prefix("SE ").and_then(|s| s.strip_suffix(" ENTAO")) {
         return format!("if {} {{", transpile_expr(rest));
     }
+    if let Some(rest) = t.strip_prefix("if ").or_else(|| t.strip_prefix("if(")) {
+        let pfx = if t.starts_with("if(") { "(" } else { "" };
+        let cond = format!("{pfx}{rest}")
+            .trim_end_matches('{')
+            .trim()
+            .trim_start_matches('(')
+            .trim_end_matches(')')
+            .trim()
+            .to_string();
+        return format!("if {} {{", transpile_expr(&cond));
+    }
     if let Some(rest) = t.strip_prefix("EXIBA ") {
         return format!("println!(\"{{}}\", {});", transpile_expr(rest));
     }
-    if t == "SISTEMA.sair()" {
+    if let Some(inner) = t
+        .strip_prefix("print(")
+        .and_then(|s| s.trim_end_matches(';').strip_suffix(')'))
+    {
+        return format!("println!(\"{{}}\", {});", transpile_expr(inner.trim()));
+    }
+    if t == "SISTEMA.sair()" || t == "SISTEMA.sair();" {
         return "std::process::exit(0);".into();
     }
 
-    if let Some(rest) = t.strip_prefix("VARIAVEL ") {
-        if let Some((lhs, rhs)) = rest.split_once("<-") {
-            let vname = lhs.split(':').next().unwrap_or(lhs).trim();
-            return format!("let mut {vname} = {};", transpile_expr(rhs.trim()));
+    if let Some(rest) = t
+        .strip_prefix("VARIAVEL ")
+        .or_else(|| t.strip_prefix("val "))
+        .or_else(|| t.strip_prefix("var "))
+        .or_else(|| t.strip_prefix("let "))
+    {
+        let rest = rest.trim_end_matches(';');
+        let sep = if rest.contains("<-") {
+            Some("<-")
+        } else if rest.contains('=') {
+            Some("=")
+        } else {
+            None
+        };
+        if let Some(sep) = sep {
+            if let Some((lhs, rhs)) = rest.split_once(sep) {
+                let vname = lhs.split(':').next().unwrap_or(lhs).trim();
+                return format!("let mut {vname} = {};", transpile_expr(rhs.trim()));
+            }
         }
     }
 
@@ -399,6 +435,8 @@ pub fn transpile_forms_in(src_forms_dir: &Path, out_dir: &Path) -> Result<Vec<St
         for path in entries {
             let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("form").to_string();
             let src = std::fs::read_to_string(&path)?;
+            // ADR-MODERN-SYNTAX-DEFAULT: emit formal canonical DSL copy under DSL/<stem>.thz
+            let _ = crate::canonical::emit_canonical_dsl_to_dir(&src_forms_dir.join("DSL"), &stem, &src)?;
             let rs_code = transpile_form_thz(&stem, &src);
             std::fs::write(out_dir.join(format!("{stem}_thz.rs")), rs_code)?;
             mods.push(stem);
@@ -417,33 +455,31 @@ pub fn transpile_forms_in(src_forms_dir: &Path, out_dir: &Path) -> Result<Vec<St
     Ok(mods)
 }
 
-/// Generates a pure, authentic THZ-Lang starter `.thz` code-behind file.
+/// Generates a Modern THZ-Lang starter `.thz` code-behind file (default per ADR-MODERN-SYNTAX-DEFAULT).
 pub fn generate_thz_form_stub(form_name: &str, handlers: &[(String, String, String)]) -> String {
     let pascal = to_pascal(form_name);
     let mut out = String::new();
-    let _ = writeln!(out, "PROGRAMA {pascal}");
+    let _ = writeln!(out, "programa {pascal} {{");
     let _ = writeln!(out);
-    let _ = writeln!(out, "METADADOS_ARQUITETURA");
-    let _ = writeln!(out, "    DOMINIO: \"{pascal}\"");
-    let _ = writeln!(out, "    CAMADA: \"InterfaceGrafica\"");
-    let _ = writeln!(out, "FIM_METADADOS");
+    let _ = writeln!(out, "    metadados {{");
+    let _ = writeln!(out, "        DOMINIO: \"{pascal}\"");
+    let _ = writeln!(out, "        CAMADA: \"InterfaceGrafica\"");
+    let _ = writeln!(out, "    }}");
     let _ = writeln!(out);
-    let _ = writeln!(out, "REGRA_NEGOCIO {pascal}Eventos");
+    let _ = writeln!(out, "    regra {pascal}Eventos {{");
     for (handler, event, widget) in handlers {
-        let _ = writeln!(out, "    OPERACAO {handler}()");
-        let _ = writeln!(out, "    INICIO");
-        let _ = writeln!(out, "        # Evento {event} em {widget}");
-        let _ = writeln!(out, "        EXIBA \"[{pascal}] {handler} acionado\"");
-        let _ = writeln!(out, "    FIM");
+        let _ = writeln!(out, "        fn {handler}() {{");
+        let _ = writeln!(out, "            // Evento {event} em {widget}");
+        let _ = writeln!(out, "            print(\"[{pascal}] {handler} acionado\")");
+        let _ = writeln!(out, "        }}");
         let _ = writeln!(out);
     }
-    let _ = writeln!(out, "FIM_REGRA_NEGOCIO");
-    let _ = writeln!(out);
-    let _ = writeln!(out, "FIM_PROGRAMA");
+    let _ = writeln!(out, "    }}");
+    let _ = writeln!(out, "}}");
     out
 }
 
-/// Ensures `handler_name` exists inside `src/<name>.thz` in authentic THZ-Lang syntax.
+/// Ensures `handler_name` exists inside `src/<name>.thz` (Modern THZ-Lang by default, compatible with canonical).
 pub fn ensure_thz_handler_stub(
     thz_path: &Path,
     form_name: &str,
@@ -463,31 +499,62 @@ pub fn ensure_thz_handler_stub(
     }
 
     let content = std::fs::read_to_string(thz_path)?;
-    let needle = format!("OPERACAO {handler_name}(");
-    if let Some((idx, _)) = content.lines().enumerate().find(|(_, l)| l.contains(&needle)) {
+    let modern_needle = format!("fn {handler_name}(");
+    let canon_needle = format!("OPERACAO {handler_name}(");
+    if let Some((idx, _)) = content
+        .lines()
+        .enumerate()
+        .find(|(_, l)| l.contains(&modern_needle) || l.contains(&canon_needle))
+    {
         return Ok(idx + 3);
     }
 
-    let snippet = format!(
-        "\n    OPERACAO {handler_name}()\n    INICIO\n        # Evento {event_name} em {widget_name}\n        EXIBA \"Evento {handler_name} acionado\"\n    FIM\n"
-    );
-    let new_content = if let Some(pos) = content.rfind("FIM_REGRA_NEGOCIO") {
-        let mut s = String::with_capacity(content.len() + snippet.len());
-        s.push_str(&content[..pos]);
-        s.push_str(&snippet);
-        s.push_str(&content[pos..]);
-        s
+    if crate::canonical::is_modern_thz(&content) || !content.contains("FIM_REGRA_NEGOCIO") {
+        let snippet = format!(
+            "\n        fn {handler_name}() {{\n            // Evento {event_name} em {widget_name}\n            print(\"Evento {handler_name} acionado\")\n        }}\n"
+        );
+        let new_content = if let Some(pos) = content.rfind('}') {
+            // Insert inside the outer `regra ... { }` if present (second-to-last `}`)
+            let insert_at = content[..pos].rfind('}').unwrap_or(pos);
+            let mut s = String::with_capacity(content.len() + snippet.len());
+            s.push_str(&content[..insert_at]);
+            s.push_str(&snippet);
+            s.push_str("    ");
+            s.push_str(&content[insert_at..]);
+            s
+        } else {
+            format!("{content}{snippet}")
+        };
+        std::fs::write(thz_path, &new_content)?;
+        let line = new_content
+            .lines()
+            .enumerate()
+            .find(|(_, l)| l.contains(&modern_needle))
+            .map(|(i, _)| i + 3)
+            .unwrap_or(1);
+        Ok(line)
     } else {
-        format!("{content}{snippet}")
-    };
-    std::fs::write(thz_path, &new_content)?;
-    let line = new_content
-        .lines()
-        .enumerate()
-        .find(|(_, l)| l.contains(&needle))
-        .map(|(i, _)| i + 3)
-        .unwrap_or(1);
-    Ok(line)
+        let snippet = format!(
+            "\n    OPERACAO {handler_name}()\n    INICIO\n        # Evento {event_name} em {widget_name}\n        EXIBA \"Evento {handler_name} acionado\"\n    FIM\n"
+        );
+        let new_content = if let Some(pos) = content.rfind("FIM_REGRA_NEGOCIO") {
+            let mut s = String::with_capacity(content.len() + snippet.len());
+            s.push_str(&content[..pos]);
+            s.push_str(&snippet);
+            s.push_str(&content[pos..]);
+            s
+        } else {
+            format!("{content}{snippet}")
+        };
+        std::fs::write(thz_path, &new_content)?;
+        let line = new_content
+            .lines()
+            .enumerate()
+            .find(|(_, l)| l.contains(&canon_needle))
+            .map(|(i, _)| i + 3)
+            .unwrap_or(1);
+        Ok(line)
+    }
 }
 
 fn to_pascal(snake: &str) -> String {
@@ -540,5 +607,62 @@ FIM_PROGRAMA"#;
         assert!(rs.contains("thz_db_exec("));
         assert!(!rs.contains("FIM_SE"));
         assert!(!rs.contains("VARIAVEL"));
+    }
+
+    #[test]
+    fn transpiles_modern_thz_and_emits_canonical_dsl_on_build() {
+        let modern = r#"programa KanbanBoard {
+    regra QuadroKanban {
+        fn AoIniciar() {
+            CHAMAR RecarregarQuadro()
+        }
+        fn RecarregarQuadro() {
+            UI.carregar_kanban("card_1", "card_2", "card_3", "prg_1")
+        }
+        fn on_btn_1_click() {
+            val titulo: String = UI.ler("txt_1")
+            if (TEXTO.vazio(titulo)) {
+                return
+            }
+            BANCO.executar("INSERT INTO tasks (title) VALUES (?1)", titulo)
+            UI.definir("txt_1", "")
+            print("ok")
+        }
+    }
+}
+"#;
+        let rs = transpile_form_thz("main_form", modern);
+        assert!(rs.contains("form.AoIniciar();"));
+        assert!(rs.contains("pub fn RecarregarQuadro(&mut self)"));
+        assert!(rs.contains("let mut titulo = self.ui.txt_1.trim().to_string();"));
+        assert!(rs.contains("thz_db_exec("));
+        assert!(rs.contains("println!(\"{}\", \"ok\");"));
+
+        let base = std::env::temp_dir().join(format!("thz_transpile_dsl_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let src_dir = base.join("src/forms");
+        let out_dir = base.join("out");
+        std::fs::create_dir_all(&src_dir).unwrap();
+        std::fs::write(src_dir.join("main_form.thz"), modern).unwrap();
+
+        let mods = transpile_forms_in(&src_dir, &out_dir).unwrap();
+        assert_eq!(mods, vec!["main_form".to_string()]);
+        let dsl_path = src_dir.join("DSL/main_form.thz");
+        assert!(dsl_path.exists(), "expected DSL/main_form.thz to be emitted");
+        let dsl = std::fs::read_to_string(&dsl_path).unwrap();
+        assert!(dsl.contains("PROGRAMA KanbanBoard"));
+        assert!(dsl.contains("REGRA_NEGOCIO QuadroKanban"));
+        assert!(dsl.contains("OPERACAO on_btn_1_click()"));
+        assert!(dsl.contains("VARIAVEL titulo: TEXTO <- UI.ler(\"txt_1\")"));
+        assert!(dsl.contains("EXIBA \"ok\""));
+        assert!(dsl.contains("FIM_PROGRAMA"));
+
+        let stub = generate_thz_form_stub(
+            "contato_form",
+            &[("on_btn_salvar_click".into(), "click".into(), "btn_salvar".into())],
+        );
+        assert!(stub.contains("programa ContatoForm {"));
+        assert!(stub.contains("fn on_btn_salvar_click() {"));
+        let _ = std::fs::remove_dir_all(&base);
     }
 }
