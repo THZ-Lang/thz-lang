@@ -1,6 +1,9 @@
 # ADR-005 — Swing+FlatLaf vs WebView2 para TELA
 
-**Data:** 2025-08-25 · **Status:** Aceito · **Contexto:** `TELA`/`thz-gui-jvm` vs `thz_webview2.c` + `ThzWebViewLauncher.java`.
+**Data:** 2025-08-25 · **Status:** Substituído por [ADR-RUST-PRIMARY-HOST](../adr/ADR-RUST-PRIMARY-HOST.md) (2026-12-26) · **Contexto:** `TELA`/`thz-gui-jvm` vs `thz_webview2.c` + `ThzWebViewLauncher.java`.
+
+> [!NOTE]
+> **Atualização (2026-12-26):** Conforme a [ADR-RUST-PRIMARY-HOST](../adr/ADR-RUST-PRIMARY-HOST.md), Rust (no workspace **ThrustIDE**, via crates `thz_core`, `thz_ui` e `thrust_thz_ext`) é agora a linguagem host primária do ecossistema. A stack Java/JVM/Swing (`thz-gui-jvm`, incluindo `EditorThz.java` com Swing + FlatLaf) é **legado/congelada** para referência e compatibilidade; a nova renderização declarativa `TELA` / `.thzui` utiliza `egui` + `wgpu` em Rust puro.
 
 ## Contexto
 

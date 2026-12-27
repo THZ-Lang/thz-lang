@@ -1,6 +1,9 @@
 # TELA / .thzui — DSL Declarativa de Interfaces Gráficas
 
-> **Arquétipo visual nativo.** `TELA` (e arquivos `.thzui`) é o arquétipo da linguagem para UIs declarativas — formulários, dashboards e apps visuais escritos em THZ puro, renderizáveis em **Swing + FlatLaf (Desktop)** e **WebView/HTML5 (navegador)** a partir do mesmo fonte, com governança (`METADADOS_ARQUITETURA`, `RASTREIO_REQUISITO`) e binding reativo a `ESTRUTURA` e `REGRA_NEGOCIO`.
+> [!NOTE]
+> **Diretriz de renderizador (2026-12-26):** Conforme a [ADR-RUST-PRIMARY-HOST](adr/ADR-RUST-PRIMARY-HOST.md), a nova renderização declarativa de `TELA` / `.thzui` é desenvolvida em **Rust puro (`egui` + `wgpu`)** no **ThrustIDE**. O renderizador **Swing + FlatLaf (`thz-gui-jvm`)** permanece apenas como **legado / congelado** para referência e compatibilidade retroativa (veja [ADR-005](ADRs/ADR-005-swing-vs-webview.md)).
+
+> **Arquétipo visual nativo.** `TELA` (e arquivos `.thzui`) é o arquétipo da linguagem para UIs declarativas — formulários, dashboards e apps visuais escritos em THZ puro, renderizáveis em **`egui` + `wgpu` (ThrustIDE / Rust, alvo oficial)**, **WebView/HTML5 (navegador)** e no legado **Swing + FlatLaf (`thz-gui-jvm`)** a partir do mesmo fonte, com governança (`METADADOS_ARQUITETURA`, `RASTREIO_REQUISITO`) e binding reativo a `ESTRUTURA` e `REGRA_NEGOCIO`.
 
 Referências: [`GRAMATICA.md`](GRAMATICA.md) §1, [`MANUAL_LINGUAGEM.md`](MANUAL_LINGUAGEM.md) §11, `exemplos/*.thzui`, `exemplos/*_gui.thz`, `JVM/thz-gui-jvm/src/main/java/thz/lang/gui/`.
 

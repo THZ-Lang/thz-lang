@@ -10,12 +10,14 @@ Este documento define o contexto técnico, restrições arquiteturais e diretriz
 * **Paradigma:** Linguagem Corporativa de Sistemas, Governança de Negócio (DDD), Arquitetura Viva e Processamento de Dados de Alta Performance.
 * **Sintaxe:** Estruturada em língua portuguesa com tipagem estática e *Design by Contract*.
 
-### Papéis do Ecossistema (Arquitetura Unificada Rota 1):
-1. **Core & Tooling Principal (JVM):** Multi-módulo Java 25 (`JVM/thz-core-jvm`, `thz-cli-jvm`, `thz-gui-jvm`, `thz-lsp-jvm`, `thz-bench-jvm`, `thz-api-jvm`).
-2. **Desktop IDE:** Interface gráfica moderna em Swing + FlatLaf com paridade universal em todas as plataformas (`JVM/thz-gui-jvm`).
-3. **Runtime Nativo de Alta Performance:** Rust (`src/runtime_rs/` + `dist/native/`) com C ABI pura para SIMD, Arena de Memória, Criptografia e WebAssembly (WASM).
+### Papéis do Ecossistema (Fronteira Rust + Java 25 — [ADR-RUST-PRIMARY-HOST](docs/adr/ADR-RUST-PRIMARY-HOST.md)):
+> **Rust** entrega o produto final leve, UI GPU e runtime crítico; **Java 25** permanece ativo onde brilha: ecossistema enterprise (APIs, docs, bancos, mensageria), Virtual Threads de I/O e referência/oráculo do compilador (Stage 0).
+
+1. **Host Primário, UI GPU & Runtime Nativo (Rust):** Workspace **ThrustIDE** (`thz_core`, `thz_ui`, `thrust_thz_ext` com `egui` + `wgpu` para `TELA`/`.thzui`) e repositório irmão `../thz-runtime-rs/` (C ABI pura para SIMD, Arena de Memória O(1), Criptografia e WebAssembly).
+2. **Enterprise, I/O & Oráculo Stage 0 (Java 25 — repositórios irmãos via Gradle Composite Build):** `../thz-core-jvm` (oráculo semântico e testes de paridade Stage 0), `../thz-api-jvm` (Spring Boot REST, docs PDF/POI, bancos, mensageria, Virtual Threads), `../thz-lang-cobol` (modernização/interoperabilidade COBOL), `../thz-agent-jvm` (orquestração/RAG), `../thz-cli-jvm` (CLI de transição), `../thz-lsp-jvm` (LSP4J para editores externos) e `../thz-bench-jvm` (JMH).
+3. **Desktop IDE Legada (Congelada):** `../thz-gui-jvm` (Swing + FlatLaf) — mantida apenas para referência e compatibilidade retroativa; sem novos recursos de UI/editor.
 4. **Compilação AOT & Performance:** Backend LLVM Clang AOT (`scripts/build-llvm.ps1`) para gerar binários nativos de negócio linkando com o runtime Rust.
-5. **VS Code Extension:** Extensão oficial isolada (`Extensions/thz-lsp-vscode`).
+5. **VS Code Extension:** Extensão oficial isolada (`../thz-vscode`).
 
 ---
 
@@ -36,18 +38,20 @@ Este documento define o contexto técnico, restrições arquiteturais e diretriz
 
 ---
 
-## 3. Mapa de Estrutura do Projeto
+## 3. Mapa de Estrutura do Ecossistema (Multi-Repo)
 
-* `JVM/thz-core-jvm/`: Núcleo da linguagem em Java 25 (Léxico, Sintático, AST, Semântico, Runtime de Arena, DecimalFixo, Interpretador, IR, Governança, DocGen, DAP).
-* `JVM/thz-cli-jvm/`: Interface de linha de comando (`ThzCli`), REPL e servidor de desenvolvimento.
-* `JVM/thz-gui-jvm/`: Desktop IDE completa em Swing + FlatLaf (`ThzGui`, Editor com syntax highlighting, gutter, toolbar, formulários visuais).
-* `JVM/thz-lsp-jvm/`: Servidor de protocolo de linguagem (LSP) para IDEs.
-* `JVM/thz-bench-jvm/`: Suíte de benchmarks JMH para micro-otimizações.
-* `src/runtime_rs/`: Único runtime nativo oficial em Rust (Arena, SIMD, Crypto, ML, WASM, C ABI).
-* `dist/native/`: Binários pré-compilados (.dll, .so, .wasm) do runtime nativo.
-* `Extensions/thz-lsp-vscode/`: Extensão oficial do VS Code (TextMate Grammar + Language Client).
-* `compilador/`: Compilador self-hosted escrito na própria linguagem THZ (`driver.thz`, `lexer.thz`, `parser.thz`, `codegen.thz`).
-* `scripts/`: Scripts PowerShell de automação (`build-llvm.ps1`, `setup-rust.ps1`, `gui.ps1`, `test-all.ps1`).
+* `../thz-core-jvm/`: Núcleo Stage 0 / oráculo semântico em Java 25 (Léxico, Sintático, AST, Semântico, Runtime de Arena, DecimalFixo, Interpretador, IR, Governança, DocGen, DAP).
+* `../thz-cli-jvm/`: Interface de linha de comando (`ThzCli`), REPL e servidor de desenvolvimento (transição).
+* `../thz-api-jvm/`: API REST Spring Boot, conectores corporativos, documentos e I/O com Virtual Threads.
+* `../thz-lang-cobol/`: Módulo de modernização, interoperabilidade e transpilação COBOL.
+* `../thz-agent-jvm/`: Agente autônomo de IA (ReAct, RAG, Tool Calling).
+* `../thz-lsp-jvm/`: Servidor de protocolo de linguagem (LSP4J) para IDEs externas.
+* `../thz-bench-jvm/`: Suíte de benchmarks JMH para referência e regressão.
+* `../thz-gui-jvm/`: *(Legado / congelado)* Antiga Desktop IDE em Swing + FlatLaf; substituída por `egui` + `wgpu` no **ThrustIDE**.
+* `../thz-runtime-rs/`: Único runtime nativo oficial em Rust (Arena, SIMD, Crypto, ML, WASM, C ABI).
+* `../thz-vscode/`: Extensão oficial do VS Code (TextMate Grammar + Language Client).
+* `../thz-compiler/`: Compilador self-hosted escrito na própria linguagem THZ (`driver.thz`, `lexer.thz`, `parser.thz`, `codegen.thz`).
+* `scripts/`: Scripts PowerShell/Shell de automação (`build-llvm.ps1`, `setup-rust.ps1`, `setup.ps1`, `health-check.ps1`, `test-all.ps1`).
 * `exemplos/`: Programas canônicos de teste e demonstração (`faturamento.thz`, `pedidos.thz`, `rust_embutido.thz`, `streaming_eventos.thz`, `regra_wasm.thz`).
 
 ---

@@ -43,7 +43,7 @@ Tradicionalmente, empresas precisam escolher entre linguagens de alto nível leg
 3. **Engenharia Orientada a Dados (DoD):** Alocação linear em Arenas contíguas descartáveis em $O(1)$, layout colunar *Structure of Arrays* (SoA) e laços vetorizados via instruções SIMD de hardware (AVX2/AVX-512).
 4. **Paradigma Dual Moderno ("Kotlin/Rust Corporativo"):** Fluência completa tanto na clássica sintaxe corporativa estruturada em língua portuguesa quanto na moderna sintaxe concisa com chaves `{ ... }`, `fn`, `struct`, `var`, `val`, `=` e `:=`.
 5. **Autonomia AOT e Soberania Tecnológica:** Compilação direta para código de máquina nativo (.exe / .elf) via LLVM Clang linkando com o runtime de alta performance em Rust (`src/runtime_rs`), sem qualquer dependência de JVM em produção.
-6. **Tooling Industrial Completo:** Desktop IDE moderna em Swing FlatLaf, servidor LSP com depurador DAP nativo, assistente autônomo de código em terminal (`thz agent`) e protocolo oficial de liberação para produção (`thz release`).
+6. **Tooling Industrial & Fronteira Rust + Java 25:** Conforme a [ADR-RUST-PRIMARY-HOST](docs/adr/ADR-RUST-PRIMARY-HOST.md), **Rust** (no **ThrustIDE**, `egui` + `wgpu` e `thz-runtime-rs`) lidera o produto final leve, UI GPU e runtime crítico, enquanto **Java 25** permanece ativo para ecossistema enterprise (APIs, docs, bancos, mensageria), Virtual Threads de I/O e oráculo Stage 0 do compilador. A antiga IDE Swing + FlatLaf (`thz-gui-jvm`) é legado/congelada.
 
 ---
 
@@ -339,7 +339,7 @@ A ferramenta de linha de comando (`thz`) é a central de operações do ecossist
 | **`ast`** | Dump estruturado da Árvore de Sintaxe Abstrata (AST) em JSON | `thz ast app.thz` |
 | **`livro`** / **`manual`** | Compilação de todos os tratados técnicos em PDF unificado | `thz livro --saida dist/MANUAL.pdf` |
 | **`repl`** | Shell interativo multi-linha com inspeção em tempo real | `thz repl` |
-| **`gui`** | Inicialização da Desktop IDE Swing FlatLaf | `thz gui` |
+| **`gui`** | *(Legado / congelado)* Inicialização da antiga Desktop IDE Swing FlatLaf | `thz gui` |
 
 ---
 
@@ -389,18 +389,17 @@ thz-lang/
 ├── compilador/                 # 🚀 Compilador Self-Hosted escrito em THZ (.thz)
 ├── exemplos/                   # 💡 Coleção canônica e moderna de exemplos reais
 ├── scripts/                    # 🛠️ Suíte multiplataforma de automação (.ps1 e .sh)
-├── src/
-│   └── runtime_rs/             # 🦀 Runtime Nativo Oficial em Rust com C ABI (Arena, SIMD, Crypto, WASM)
-├── JVM/                        # ☕ Monorepo Java 25 (Gradle Composite Build)
-│   ├── thz-core-jvm/           # Núcleo: Lexer, Parser, AST, Semântico, Runtime, DecimalFixo, IR, DAP
-│   ├── thz-cli-jvm/            # CLI unificada (17 comandos), REPL e Dev Server
-│   ├── thz-gui-jvm/            # Desktop IDE Swing FlatLaf (Editor, Gutter, Formulários)
-│   ├── thz-lsp-jvm/            # Servidor LSP oficial (LSP4J)
-│   ├── thz-agent-jvm/          # Agente Autônomo de IA em terminal (ReAct, RAG, Tools)
-│   ├── thz-bench-jvm/          # Microbenchmarks de alta precisão JMH
-│   └── thz-api-jvm/            # API REST Spring Boot para integração externa
-├── Extensions/
-│   └── thz-lsp-vscode/         # 🔌 Extensão oficial para VS Code e Antigravity IDE
+├── ../thz-runtime-rs/        # 🦀 Runtime Nativo Oficial em Rust com C ABI (Arena, SIMD, Crypto, WASM)
+├── ../thz-core-jvm/          # ☕ Oráculo Stage 0 Java 25 (Lexer, Parser, AST, Semântico, DecimalFixo, IR, DAP)
+├── ../thz-cli-jvm/           # CLI unificada (17 comandos), REPL e Dev Server (transição)
+├── ../thz-api-jvm/           # API REST Spring Boot, docs, bancos, mensageria e Virtual Threads
+├── ../thz-lang-cobol/        # Modernização, interoperabilidade e transpilação COBOL
+├── ../thz-lsp-jvm/           # Servidor LSP oficial (LSP4J — compatibilidade externa)
+├── ../thz-agent-jvm/         # Agente Autônomo de IA em terminal (ReAct, RAG, Tools)
+├── ../thz-bench-jvm/         # Microbenchmarks de alta precisão JMH
+├── ../thz-gui-jvm/           # [Legado / congelado] Antiga Desktop IDE Swing FlatLaf
+├── ../thz-compiler/          # Compilador self-hosted em THZ
+├── ../thz-vscode/            # 🔌 Extensão oficial para VS Code e Antigravity IDE
 ├── docs/                       # 📖 Manuais técnicos formais, tratados arquiteturais e ADRs
 └── dist/                       # 📦 Pacotes e binários finais gerados (.exe, .elf, .jar, .vsix, .pdf)
 ```

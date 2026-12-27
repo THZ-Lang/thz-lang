@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # THZ-LANG Health Check -- Diagnostico de ambiente (Windows)
 # Verifica: Java 25, GraalVM, LLVM/Clang, MinGW/GCC, Node, Gradle
 # Uso: .\scripts\health-check.ps1 [-Fix]
