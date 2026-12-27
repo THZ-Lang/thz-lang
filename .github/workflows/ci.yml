@@ -7,6 +7,22 @@ on:
     branches: [ main, master ]
 
 jobs:
+  rust-workspace:
+    name: Rust Cargo Workspace (Runtime & Crates)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo check workspace
+        run: cargo check --workspace
+
+      - name: Cargo test workspace
+        run: cargo test --workspace
+
   engine-jvm:
     name: Java 25 Engine & Suite JUnit 5
     runs-on: ubuntu-latest
@@ -26,19 +42,19 @@ jobs:
       - name: Conceder permissão de execução ao gradlew
         run: chmod +x gradlew
 
-      - name: Executar todos os testes da plataforma (thz-core, thz-cli, thz-gui, thz-api, thz-lsp)
+      - name: Executar testes dos módulos JVM ativos
         run: xvfb-run ./gradlew test --no-daemon --parallel
 
       - name: Validar integridade semântica de exemplos e compilador self-hosted
         run: |
           ./gradlew :thz-cli-jvm:run --args="check exemplos/faturamento.thz"
           ./gradlew :thz-cli-jvm:run --args="check exemplos/pedidos.thz"
-          ./gradlew :thz-cli-jvm:run --args="check compilador/tokens.thz"
-          ./gradlew :thz-cli-jvm:run --args="check compilador/ast.thz"
-          ./gradlew :thz-cli-jvm:run --args="check compilador/lexer.thz"
-          ./gradlew :thz-cli-jvm:run --args="check compilador/parser.thz"
-          ./gradlew :thz-cli-jvm:run --args="check compilador/codegen.thz"
-          ./gradlew :thz-cli-jvm:run --args="check compilador/driver.thz"
+          ./gradlew :thz-cli-jvm:run --args="check compiler/tokens.thz"
+          ./gradlew :thz-cli-jvm:run --args="check compiler/ast.thz"
+          ./gradlew :thz-cli-jvm:run --args="check compiler/lexer.thz"
+          ./gradlew :thz-cli-jvm:run --args="check compiler/parser.thz"
+          ./gradlew :thz-cli-jvm:run --args="check compiler/codegen.thz"
+          ./gradlew :thz-cli-jvm:run --args="check compiler/driver.thz"
 
       - name: Gerar artefatos distribuíveis (Shadow JARs e Spring Boot JAR)
         run: |
@@ -58,10 +74,10 @@ jobs:
         with:
           node-version: 20
           cache: 'npm'
-          cache-dependency-path: Extensions/thz-lsp-vscode/package.json
+          cache-dependency-path: extensions/thz-vscode/package-lock.json
 
       - name: Instalar dependências e compilar extensão
-        working-directory: Extensions/thz-lsp-vscode
+        working-directory: extensions/thz-vscode
         run: |
           npm ci
           npm run compile
@@ -82,6 +98,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Instalar Clang e GCC
         run: |
           sudo apt-get update
@@ -93,8 +112,8 @@ jobs:
       - name: Gerar LLVM IR e compilar objeto ELF nativo
         run: |
           mkdir -p dist/bin
-          ./gradlew :thz-cli-jvm:run --args="ir compilador/driver.thz --llvm --saida dist/bin/driver.ll"
+          ./gradlew :thz-cli-jvm:run --args="ir compiler/driver.thz --llvm --saida dist/bin/driver.ll"
           clang -target x86_64-unknown-linux-gnu -c dist/bin/driver.ll -o dist/bin/driver.o
-          cargo build --release --manifest-path src/runtime_rs/Cargo.toml
-          gcc -O3 dist/bin/driver.o -L src/runtime_rs/target/release -lthz_runtime -o dist/bin/driver.elf -lm -lpthread
+          cargo build --release --manifest-path crates/thz-runtime-rs/Cargo.toml
+          gcc -O3 dist/bin/driver.o -L target/release -lthz_runtime -o dist/bin/driver.elf -lm -lpthread
           ./dist/bin/driver.elf

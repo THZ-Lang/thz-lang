@@ -31,7 +31,7 @@ if ($gradleExit -ne 0) { Write-Error "Falha em publishToMavenLocal (codigo $grad
 
 # 3. Build JVM (shadowJar)
 Write-Host "`n[2/4] Compilando JVM (shadowJar)..." -ForegroundColor Yellow
-$gradleArgs = @(":thz-cli-jvm:shadowJar", ":thz-gui-jvm:classes", ":thz-api-jvm:classes")
+$gradleArgs = @(":thz-cli-jvm:shadowJar", ":thz-api-jvm:classes")
 if ($SkipTests) { $gradleArgs += "-x"; $gradleArgs += "test" }
 $prevEAP = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
@@ -42,17 +42,17 @@ if ($gradleExit -ne 0) { Write-Error "Falha no build JVM (codigo $gradleExit)" }
 
 # 4. Testes (opcional)
 if (-not $SkipTests) {
-    Write-Host "`n[3/4] Rodando testes (core/cli/gui)..." -ForegroundColor Yellow
+    Write-Host "`n[3/4] Rodando testes (core/cli)..." -ForegroundColor Yellow
     $prevEAP = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
-    & "$Raiz\gradlew.bat" :thz-core-jvm:test :thz-cli-jvm:test :thz-gui-jvm:test 2>&1 | Select-Object -Last 20
+    & "$Raiz\gradlew.bat" :thz-core-jvm:test :thz-cli-jvm:test 2>&1 | Select-Object -Last 20
     $gradleExit = $LASTEXITCODE
     $ErrorActionPreference = $prevEAP
     if ($gradleExit -ne 0) { Write-Host "[ERRO] Testes falharam - verifique build/reports" -ForegroundColor Red; exit 1 }
 }
 
 # 5. Resumo
-$jar = Get-ChildItem "$Raiz\..\thz-cli-jvm\build\libs\thz-jvm-*.jar", "$Raiz\target\thz-jvm-*.jar" -ErrorAction SilentlyContinue | Select-Object -First 1
+$jar = Get-ChildItem "$Raiz\jvm\thz-cli-jvm\build\libs\thz-jvm-*.jar", "$Raiz\target\thz-jvm-*.jar" -ErrorAction SilentlyContinue | Select-Object -First 1
 $jar2 = Get-ChildItem "$Raiz\target\thz-jvm-*.jar" -ErrorAction SilentlyContinue | Select-Object -First 1
 Write-Host "`n=================================================" -ForegroundColor Green
 Write-Host " SETUP OK!" -ForegroundColor Green

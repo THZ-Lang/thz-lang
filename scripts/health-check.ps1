@@ -92,19 +92,19 @@ if ($podmanCmd) {
     Write-Host "[INFO] Docker / Podman nao encontrados (opcional, para conteineres/devcontainer)" -ForegroundColor DarkGray
 }
 
-# Estrutura de Módulos (Projetos de 1º Nível)
+# Estrutura de Módulos (Monorepo)
 $modulosEsperados = @(
-    @{ Nome = "thz-core-jvm";   Sibling = "..\thz-core-jvm";   Local = "JVM\thz-core-jvm" },
-    @{ Nome = "thz-cli-jvm";    Sibling = "..\thz-cli-jvm";    Local = "JVM\thz-cli-jvm" },
-    @{ Nome = "thz-gui-jvm";    Sibling = "..\thz-gui-jvm";    Local = "JVM\thz-gui-jvm" },
-    @{ Nome = "thz-api-jvm";    Sibling = "..\thz-api-jvm";    Local = "JVM\thz-api-jvm" },
-    @{ Nome = "thz-agent-jvm";  Sibling = "..\thz-agent-jvm";  Local = "JVM\thz-agent-jvm" },
-    @{ Nome = "thz-lsp-jvm";    Sibling = "..\thz-lsp-jvm";    Local = "JVM\thz-lsp-jvm" },
-    @{ Nome = "thz-bench-jvm";  Sibling = "..\thz-bench-jvm";  Local = "JVM\thz-bench-jvm" },
-    @{ Nome = "thz-compiler";   Sibling = "..\thz-compiler";   Local = "compilador" },
-    @{ Nome = "thz-runtime-rs"; Sibling = "..\thz-runtime-rs"; Local = "src\runtime_rs" },
-    @{ Nome = "thz-vscode";     Sibling = "..\thz-vscode";     Local = "Extensions\thz-lsp-vscode" },
-    @{ Nome = "exemplos";       Sibling = "exemplos";          Local = "exemplos" }
+    @{ Nome = "thz-core-jvm";   Sibling = "jvm\thz-core-jvm";         Local = "JVM\thz-core-jvm" },
+    @{ Nome = "thz-cli-jvm";    Sibling = "jvm\thz-cli-jvm";          Local = "JVM\thz-cli-jvm" },
+    @{ Nome = "thz-api-jvm";    Sibling = "jvm\thz-api-jvm";          Local = "JVM\thz-api-jvm" },
+    @{ Nome = "thz-agent-jvm";  Sibling = "jvm\thz-agent-jvm";        Local = "JVM\thz-agent-jvm" },
+    @{ Nome = "thz-lsp-jvm";    Sibling = "jvm\thz-lsp-jvm";          Local = "JVM\thz-lsp-jvm" },
+    @{ Nome = "thz-bench-jvm";  Sibling = "jvm\thz-bench-jvm";        Local = "JVM\thz-bench-jvm" },
+    @{ Nome = "thz-lang-cobol"; Sibling = "jvm\thz-lang-cobol";       Local = "JVM\thz-lang-cobol" },
+    @{ Nome = "thz-compiler";   Sibling = "compiler";                 Local = "compilador" },
+    @{ Nome = "thz-runtime-rs"; Sibling = "crates\thz-runtime-rs";    Local = "src\runtime_rs" },
+    @{ Nome = "thz-vscode";     Sibling = "extensions\thz-vscode";    Local = "Extensions\thz-lsp-vscode" },
+    @{ Nome = "exemplos";       Sibling = "exemplos";                 Local = "exemplos" }
 )
 foreach ($m in $modulosEsperados) {
     if ((Test-Path "$Raiz\$($m.Sibling)") -or (Test-Path "$Raiz\$($m.Local)")) {
