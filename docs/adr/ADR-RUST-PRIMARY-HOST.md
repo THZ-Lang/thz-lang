@@ -5,7 +5,7 @@
 
 ## Decision
 
-Effective immediately, **Rust** (hosted inside **ThrustIDE** via isolated native crates `thz_core`, `thz_ui`, and `thrust_thz_ext`) is the **new primary host language** for the **THZ-Lang** ecosystem.
+Effective immediately, **Rust** (hosted inside [**ThrustIDE**](https://github.com/lucasmrthomaz/ThrustIDE) via isolated native crates `thz_core`, `thz_ui`, and `thrust_thz_ext`) is the **new primary host language** for the **THZ-Lang** ecosystem.
 
 The ecosystem adopts an explicit **dual-role architecture**:
 
