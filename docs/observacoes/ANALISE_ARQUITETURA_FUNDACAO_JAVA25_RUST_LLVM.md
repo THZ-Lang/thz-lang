@@ -117,3 +117,13 @@ A arquitetura de três estágios adotada pelo THZ-LANG elimina o risco de *deadl
    - O módulo `thz-runtime-rs` deve exportar apenas símbolos `extern "C"` e compilar como biblioteca estática/dinâmica C-ABI.
 3. **Preservar a Simplicidade da AST em Java 25 enquanto no Stage 0:**
    - Aproveitar ao máximo records e sealed interfaces no front-end para que qualquer alteração gramatical possa ser espelhada com clareza em `thz-compiler`.
+
+---
+
+## 5. Adendo (2026-12-27): Alinhamento com a ADR-RUST-PRIMARY-HOST
+
+Com a aceitação da [ADR-RUST-PRIMARY-HOST](../adr/ADR-RUST-PRIMARY-HOST.md) (2026-12-26), esta análise foi refinada com uma fronteira explícita:
+
+- **Rust (Host Primário / ThrustIDE):** assume o produto final leve, a UI declarativa acelerada por GPU (`egui` + `wgpu` para `TELA`/`.thzui`), as crates nativas (`thz_core`, `thz_ui`, `thrust_thz_ext`) e o runtime crítico (`thz-runtime-rs`).
+- **Java 25 (Enterprise & Oráculo Stage 0):** permanece ativo onde tem vantagem estrutural — APIs/documentos/bancos/mensageria (`thz-api-jvm`, `thz-lang-cobol`), concorrência de I/O com **Virtual Threads (Project Loom)**, orquestração (`thz-agent-jvm`), compatibilidade LSP/JMH e referência semântica / paridade Stage 0 (`thz-core-jvm`).
+- **Swing + FlatLaf (`thz-gui-jvm`):** deixa de receber novos recursos e passa a ser **legado / congelado** apenas para referência e compatibilidade retroativa.

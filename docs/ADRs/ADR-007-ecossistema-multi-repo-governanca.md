@@ -15,19 +15,22 @@ Com a evolução independente das tecnologias (Java 25 GraalVM, Rust 2024, TypeS
 
 ## 2. Decisão Arquitetural
 
-Decidiu-se particionar o ecossistema em **11 repositórios modulares** sob a organização [`THZ-Lang`](https://github.com/THZ-Lang), mantendo orquestração centralizada via *Gradle Composite Build*:
+Decidiu-se particionar o ecossistema em **repositórios modulares** sob a organização [`THZ-Lang`](https://github.com/THZ-Lang), mantendo orquestração centralizada via *Gradle Composite Build* para os módulos JVM.
 
-1. **`thz-lang`**: Repositório orquestrador, especificações, manuais, diretrizes de governança e composite build via `includeBuild` para os módulos JVM.
-2. **`thz-core-jvm`**: AST, Parser, Interpretador, Analisador Semântico, Runtime JVM e Contratos.
-3. **`thz-cli-jvm`**: Linha de comando `thz`, REPL e rotinas de packaging.
-4. **`thz-gui-jvm`**: Desktop IDE / Studio em Java Swing / FlatLaf.
-5. **`thz-api-jvm`**: Servidor de APIs HTTP/REST e WebSocket.
-6. **`thz-agent-jvm`**: Agente autônomo de tarefas e integração de automação.
-7. **`thz-lsp-jvm`**: Language Server Protocol (LSP4J).
-8. **`thz-bench-jvm`**: Benchmarks JMH.
-9. **`thz-runtime-rs`**: Runtime nativo Rust (Arenas SIMD, C-ABI, Criptografia).
-10. **`thz-compiler`**: Compilador experimental self-hosted escrito em THZ.
-11. **`thz-vscode`**: Extensão para VS Code / Antigravity IDE.
+Conforme a [ADR-RUST-PRIMARY-HOST](../adr/ADR-RUST-PRIMARY-HOST.md) (2026-12-26, atualizada em 2026-12-27), o ecossistema adota fronteira clara entre **Rust** (produto final leve, UI GPU e runtime crítico) e **Java 25** (ecossistema enterprise, Virtual Threads de I/O e oráculo Stage 0):
+
+1. **`thz-lang`** *(Ativo — Orquestração)*: Repositório orquestrador, especificações, manuais, diretrizes de governança e composite build via `includeBuild` para os módulos JVM.
+2. **`thz-runtime-rs`** *(Ativo — Rust)*: Runtime nativo Rust (Arenas O(1), SIMD, C-ABI, Criptografia, WASM).
+3. **`thz-core-jvm`** *(Ativo — Java 25, Oráculo Stage 0)*: Referência semântica, AST, Parser, Interpretador, Runtime JVM e testes de paridade com `thz_core` (Rust) e `thz-compiler`.
+4. **`thz-api-jvm`** *(Ativo — Java 25, Enterprise)*: APIs HTTP/REST Spring Boot, WebSocket, bancos, mensageria, documentos e I/O com Virtual Threads.
+5. **`thz-lang-cobol`** *(Ativo — Java 25, Legado/Interoperabilidade)*: Modernização, interoperabilidade e transpilação COBOL para THZ-LANG e LLVM IR nativo.
+6. **`thz-agent-jvm`** *(Ativo — Java 25, I/O/Orquestração)*: Agente autônomo de tarefas, RAG e automação.
+7. **`thz-cli-jvm`** *(Ativo — Java 25, Transição)*: Linha de comando `thz`, REPL e rotinas de packaging enquanto o host nativo Rust atinge paridade.
+8. **`thz-lsp-jvm`** *(Ativo — Java 25, Transição)*: Language Server Protocol (LSP4J) para editores fora do ThrustIDE.
+9. **`thz-bench-jvm`** *(Ativo — Java 25)*: Benchmarks JMH de referência.
+10. **`thz-compiler`** *(Ativo — THZ)*: Compilador experimental self-hosted escrito em THZ.
+11. **`thz-vscode`** *(Ativo — TypeScript)*: Extensão para VS Code / Antigravity IDE.
+12. **`thz-gui-jvm`** *(Legado / Congelado)*: Antiga Desktop IDE / Studio em Java Swing + FlatLaf — mantida apenas para referência e compatibilidade; substituída por `egui` + `wgpu` no **ThrustIDE** (`thz_core`, `thz_ui`, `thrust_thz_ext`).
 
 ### Orquestração e Workspace Local
 - A pasta raiz `thz-lang-repo` atua como agregador de desenvolvimento local.
